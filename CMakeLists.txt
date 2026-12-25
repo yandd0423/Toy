@@ -23,12 +23,28 @@ include_directories(${LLVM_INCLUDE_DIRS} ${MLIR_INCLUDE_DIRS})
 separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND ${LLVM_DEFINITIONS})
 add_definitions(${LLVM_DEFINITIONS_LIST})
 
+set(LLVM_LINK_COMPONENTS
+        Support
+)
+
 include_directories(include/)
 
 add_executable(Toy toyc.cpp parser/AST.cpp)
+
+add_subdirectory(include)
 
 target_link_libraries(Toy PRIVATE
         MLIRIR
         MLIRSupport
         LLVMSupport
+        MLIRAnalysis
+        MLIRFunctionInterfaces
+        MLIRIR
+        MLIRParser
+        MLIRSideEffectInterfaces
+        MLIRTransforms
 )
+
+add_dependencies(Toy ToyCh2OpsIncGen)
+
+target_compile_options(Toy PRIVATE -fno-rtti)
