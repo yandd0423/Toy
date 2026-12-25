@@ -32,3 +32,5 @@ target_link_libraries(Toy PRIVATE
         MLIRSupport
         LLVMSupport
 )
+
+target_compile_options(Toy PRIVATE -fno-rtti)
