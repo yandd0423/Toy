@@ -27,9 +27,15 @@ set(LLVM_LINK_COMPONENTS
         Support
 )
 
-include_directories(include/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
+include_directories(${CMAKE_CURRENT_BINARY_DIR}/include/)
 
-add_executable(Toy toyc.cpp parser/AST.cpp)
+add_executable(Toy
+        toyc.cpp
+        parser/AST.cpp
+        mlir/Dialect.cpp
+        mlir/MLIRGen.cpp
+)
 
 add_subdirectory(include)
 
