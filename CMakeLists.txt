@@ -39,6 +39,7 @@ add_executable(Toy
         mlir/ToyCombine.cpp
         mlir/ShapeInferencePass.cpp
         mlir/LowerToAffineLoops.cpp
+        mlir/LowerToLLVM.cpp
 )
 
 add_subdirectory(include)
@@ -58,7 +59,14 @@ target_link_libraries(Toy PRIVATE
         MLIRCallInterfaces
         MLIRRegisterAllDialects
         MLIRRegisterAllExtensions
-        MLIRTransforms
+        MLIRBuiltinToLLVMIRTranslation
+        MLIRExecutionEngine
+        MLIRLLVMCommonConversion
+        MLIRLLVMDialect
+        MLIRLLVMToLLVMIRTranslation
+        MLIRMemRefDialect
+        MLIRRegisterAllPasses
+        MLIRTargetLLVMIRExport
 )
 
 set(LLVM_TARGET_DEFINITIONS mlir/ToyCombine.td)
