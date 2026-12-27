@@ -29,12 +29,14 @@ set(LLVM_LINK_COMPONENTS
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
 include_directories(${CMAKE_CURRENT_BINARY_DIR}/include/)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
 add_executable(Toy
         toyc.cpp
         parser/AST.cpp
         mlir/Dialect.cpp
         mlir/MLIRGen.cpp
+        mlir/ToyCombine.cpp
 )
 
 add_subdirectory(include)
@@ -47,10 +49,15 @@ target_link_libraries(Toy PRIVATE
         MLIRFunctionInterfaces
         MLIRIR
         MLIRParser
+        MLIRPass
         MLIRSideEffectInterfaces
         MLIRTransforms
 )
 
-add_dependencies(Toy ToyCh2OpsIncGen)
+set(LLVM_TARGET_DEFINITIONS mlir/ToyCombine.td)
+mlir_tablegen(ToyCombine.inc -gen-rewriters)
+add_public_tablegen_target(ToyCh3CombineIncGen)
+
+add_dependencies(Toy ToyCh2OpsIncGen ToyCh3CombineIncGen)
 
 target_compile_options(Toy PRIVATE -fno-rtti)
