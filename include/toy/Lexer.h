@@ -1,6 +1,14 @@
+//===- Lexer.h - Lexer for the Toy language -------------------------------===//
 //
-// Created by JasonYan on 2026/12/25.
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+//===----------------------------------------------------------------------===//
+//
+// This file implements a simple Lexer for the Toy language.
+//
+//===----------------------------------------------------------------------===//
 
 #ifndef TOY_LEXER_H
 #define TOY_LEXER_H
@@ -44,14 +52,14 @@ enum Token : int {
 
 /// The Lexer is an abstract base class providing all the facilities that the
 /// Parser expects. It goes through the stream one token at a time and keeps
-/// track of the location in the file for debugging purposes.
+/// track of the location in the file for debugging purpose.
 /// It relies on a subclass to provide a `readNextLine()` method. The subclass
 /// can proceed by reading the next line from the standard input or from a
 /// memory mapped file.
 class Lexer {
  public:
   /// Create a lexer for the given filename. The filename is kept only for
-  /// debugging purposes (attaching a location to a Token).
+  /// debugging purpose (attaching a location to a Token).
   Lexer(std::string filename) : lastLocation({std::make_shared<std::string>(std::move(filename)), 0, 0}) {}
   virtual ~Lexer() = default;
 

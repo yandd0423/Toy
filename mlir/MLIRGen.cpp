@@ -1,7 +1,3 @@
-//
-// Created by jason on 12/26/26.
-//
-
 //===- MLIRGen.cpp - MLIR Generation from a Toy AST -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -32,7 +28,6 @@
 #include <cassert>
 #include <cstdint>
 #include <functional>
-#include <iostream>
 #include <numeric>
 #include <optional>
 #include <vector>
@@ -123,7 +118,7 @@ class MLIRGenImpl {
     // This is a generic function, the return type will be inferred later.
     // Arguments type are uniformly unranked tensors.
     llvm::SmallVector<mlir::Type, 4> argTypes(proto.getArgs().size(), getType(VarType{}));
-    auto funcType = builder.getFunctionType(argTypes, {});
+    auto funcType = builder.getFunctionType(argTypes, /*results=*/{});
     return mlir::toy::FuncOp::create(builder, location, proto.getName(), funcType);
   }
 
@@ -172,6 +167,10 @@ class MLIRGenImpl {
       // the function.
       function.setType(builder.getFunctionType(function.getFunctionType().getInputs(), getType(VarType{})));
     }
+
+    // If this function isn't main, then set the visibility to private.
+    if (funcAST.getProto()->getName() != "main")
+      function.setPrivate();
 
     return function;
   }
@@ -258,10 +257,6 @@ class MLIRGenImpl {
   mlir::Value mlirGen(LiteralExprAST &lit) {
     auto type = getType(lit.getDims());
 
-    // std::cout << "======= type: " << std::flush;
-    // type.print(llvm::outs());
-    // std::cout << std::endl;
-
     // The attribute is a vector with a floating point value per element
     // (number) in the array, see `collectData()` below for more details.
     std::vector<double> data;
@@ -272,10 +267,6 @@ class MLIRGenImpl {
     // shape of the literal.
     mlir::Type elementType = builder.getF64Type();
     auto dataType = mlir::RankedTensorType::get(lit.getDims(), elementType);
-
-    // std::cout << "======= dataType: " << std::flush;
-    // dataType.print(llvm::outs());
-    // std::cout << std::endl;
 
     // This is the actual attribute that holds the list of values for this
     // tensor literal.
